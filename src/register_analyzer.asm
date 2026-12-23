@@ -35,6 +35,14 @@ section .bss
     disp_third      resq 1          ; numbers[2], base + index * scale + displacement
     disp_fifth      resq 1          ; numbers[4], base + index * scale + displacement
 
+    ; Part 3: results and a copy of RFLAGS for every experiment
+    zero_result     resq 1
+    zero_flags      resq 1
+    borrow_result   resw 1
+    borrow_flags    resq 1
+    overflow_result resb 1
+    overflow_flags  resq 1
+
 section .text
 global main
 
@@ -116,6 +124,36 @@ displacement_addressing:
     mov rcx, 2
     mov rax, [rbx + rcx*8 + 16]     ; base + 2*8 + 16 = base + 32 = numbers[4]
     mov [disp_fifth], rax           ; 50
+
+; ---------------------------------------------------------------------------
+; 3. PROCESSOR FLAGS
+; MOV, PUSHFQ and POP to memory do not change the arithmetic flags, so the
+; flags can be saved after the result has been stored.
+; ---------------------------------------------------------------------------
+
+; Part A: 25 - 25 = 0
+zero_flag:
+    mov rax, 25                     ; BP 9: all array values are stored
+    sub rax, 25
+    mov [zero_result], rax          ; BP 10: RAX=0, ZF=1 CF=0 SF=0 OF=0
+    pushfq
+    pop qword [zero_flags]
+
+; Parts B and C: 3 - 5 in 16 bits
+carry_sign_flags:
+    mov ax, 3
+    sub ax, 5
+    mov [borrow_result], ax         ; BP 11: AX=0xFFFE, ZF=0 CF=1 SF=1 OF=0
+    pushfq
+    pop qword [borrow_flags]
+
+; Part D: 127 + 1 in 8 bits
+overflow_flag:
+    mov al, 127
+    add al, 1
+    mov [overflow_result], al       ; BP 12: AL=0x80, ZF=0 CF=0 SF=1 OF=1
+    pushfq
+    pop qword [overflow_flags]
 
 finish:
     pop rbx                         ; BP 17: all results are stored
