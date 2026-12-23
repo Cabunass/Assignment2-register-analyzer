@@ -16,12 +16,24 @@ section .data
     byte_data   db 0x3A
     word_data   dw 0x1234
 
+    ; Part 2: array of five 64-bit integers (8 bytes each)
+    numbers     dq 10, 20, 30, 40, 50
+
 section .bss
     ; Part 1: RAX after each partial write
     rax_initial     resq 1
     rax_after_al    resq 1
     rax_after_ax    resq 1
     rax_after_eax   resq 1
+
+    ; Part 2: values read from the array
+    direct_result   resq 1          ; numbers[0], direct
+    indirect_result resq 1          ; numbers[0], register indirect
+    indexed_third   resq 1          ; numbers[2], base + index * scale
+    indexed_fourth  resq 1          ; numbers[3], base + index * scale
+    disp_second     resq 1          ; numbers[1], base + displacement
+    disp_third      resq 1          ; numbers[2], base + index * scale + displacement
+    disp_fifth      resq 1          ; numbers[4], base + index * scale + displacement
 
 section .text
 global main
@@ -62,6 +74,48 @@ partial_others:
     mov bh, 0xAA                    ; RBX = 0x111111111111AA11 (bits 8-15)
     mov cx, 0xBBBB                  ; RCX = 0x222222222222BBBB (bits 0-15)
     mov edx, 0xCCCCCCCC             ; RDX = 0x00000000CCCCCCCC (upper half cleared)
+
+; ---------------------------------------------------------------------------
+; 2. ADDRESSING MODES
+; ---------------------------------------------------------------------------
+
+; Part A: register and immediate operands (destination first, source second)
+register_immediate:
+    mov rbx, [value_b]              ; BP 6: RBX, RCX, RDX after partial writes
+    mov rax, rbx                    ; register addressing: RAX = RBX = 250
+    mov rcx, 100                    ; immediate addressing: RCX = 100
+    mov rdx, 0x1234                 ; immediate addressing: RDX = 0x1234
+
+; Task 1: direct addressing, the address is given by the label
+direct_addressing:
+    mov rax, [numbers]              ; BP 7: RAX=250 RCX=100 RDX=0x1234
+    mov [direct_result], rax        ; 10
+
+; Task 2: register indirect addressing, the address is held in RBX
+indirect_addressing:
+    lea rbx, [numbers]              ; RBX = address of numbers, memory is not read
+    mov rax, [rbx]                  ; RAX = numbers[0]
+    mov [indirect_result], rax      ; 10
+
+; Task 3: based-indexed addressing, address = base + index * 8
+based_indexed_addressing:
+    mov rcx, 2                      ; index 2
+    mov rax, [rbx + rcx*8]          ; RAX = numbers[2]
+    mov [indexed_third], rax        ; BP 8: RAX = 30
+    inc rcx                         ; index 3
+    mov rax, [rbx + rcx*8]          ; RAX = numbers[3]
+    mov [indexed_fourth], rax       ; 40
+
+; Task 4: displacement, alone and combined with an index
+displacement_addressing:
+    mov rax, [rbx + 8]              ; base + 8 = numbers[1]
+    mov [disp_second], rax          ; 20
+    mov rcx, 1
+    mov rax, [rbx + rcx*8 + 8]      ; base + 1*8 + 8 = base + 16 = numbers[2]
+    mov [disp_third], rax           ; 30
+    mov rcx, 2
+    mov rax, [rbx + rcx*8 + 16]     ; base + 2*8 + 16 = base + 32 = numbers[4]
+    mov [disp_fifth], rax           ; 50
 
 finish:
     pop rbx                         ; BP 17: all results are stored
