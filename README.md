@@ -13,7 +13,7 @@ The program has four parts:
 3. **Processor flags**: runs three arithmetic operations and records `ZF`, `CF`, `SF` and `OF`.
 4. **Bitwise operations**: applies `AND`, `OR`, `XOR` and `NOT` to 8-bit values.
 
-Comments marked `BP 1` to `BP 17` in the source show where the breakpoints were placed. The debugger stops *before* the marked line, so each screenshot shows the effect of the previous instruction.
+Breakpoints were placed on lines 78, 79, 81, 83, 85, 102, 109, 122, 146, 148, 156, 164, 175, 180, 185, 190 and 193. The debugger stops *before* the highlighted line, so each screenshot shows the effect of the previous instruction. The comments in the source were shortened after the screenshots were taken; the instructions and line numbers are the same.
 
 ## B. Register Organization
 
@@ -269,7 +269,7 @@ In the screenshots the result is the last byte of `RAX` (`AL`). The `0xFF` befor
    - linker: `$PROGRAM.OBJ$ $MACRO.OBJ$ -g -o $PROGRAM$ -m64`
 2. Choose **File → Open** and select `src/register_analyzer.asm`.
 3. Build with **Ctrl+F9** and run with **F9**. The log should report that the program was executed successfully. The output window stays empty.
-4. To see the results, put breakpoints on the lines marked `BP` (**F8**) and start the debugger with **F5**. Press **F5** again to go to the next breakpoint.
+4. To see the results, put breakpoints on the lines listed in section A (**F8**) and start the debugger with **F5**. Press **F5** again to go to the next breakpoint.
 5. While debugging, turn on **Show registers** (**Ctrl+R**) and **Show memory** (**Ctrl+M**). In the memory window, add a variable name and choose its format and size: `q` for 64-bit results, `b` for the bitwise results.
 
 ![Successful run](docs/screenshots/18-successful-run.jpg)
