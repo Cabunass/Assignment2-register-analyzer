@@ -19,6 +19,10 @@ section .data
     ; Part 2: array of five 64-bit integers (8 bytes each)
     numbers     dq 10, 20, 30, 40, 50
 
+    ; Part 4: operands for the bitwise operations
+    bit_a       db 0x3C             ; 0011 1100b
+    bit_b       db 0x0F             ; 0000 1111b
+
 section .bss
     ; Part 1: RAX after each partial write
     rax_initial     resq 1
@@ -42,6 +46,12 @@ section .bss
     borrow_flags    resq 1
     overflow_result resb 1
     overflow_flags  resq 1
+
+    ; Part 4: results of the bitwise operations
+    and_result      resb 1
+    or_result       resb 1
+    xor_result      resb 1
+    not_result      resb 1
 
 section .text
 global main
@@ -154,6 +164,30 @@ overflow_flag:
     mov [overflow_result], al       ; BP 12: AL=0x80, ZF=0 CF=0 SF=1 OF=1
     pushfq
     pop qword [overflow_flags]
+
+; ---------------------------------------------------------------------------
+; 4. BITWISE OPERATIONS
+; ---------------------------------------------------------------------------
+
+bitwise_and:
+    mov al, [bit_a]
+    and al, [bit_b]                 ; 1 only where both bits are 1
+    mov [and_result], al            ; BP 13: AL = 0x0C
+
+bitwise_or:
+    mov al, [bit_a]
+    or al, [bit_b]                  ; 1 where at least one bit is 1
+    mov [or_result], al             ; BP 14: AL = 0x3F
+
+bitwise_xor:
+    mov al, [bit_a]
+    xor al, [bit_b]                 ; 1 where the bits differ
+    mov [xor_result], al            ; BP 15: AL = 0x33
+
+bitwise_not:
+    mov al, [bit_a]
+    not al                          ; inverts every bit, flags stay unchanged
+    mov [not_result], al            ; BP 16: AL = 0xC3
 
 finish:
     pop rbx                         ; BP 17: all results are stored
