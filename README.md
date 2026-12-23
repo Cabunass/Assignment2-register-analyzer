@@ -13,7 +13,7 @@ The program has four parts:
 3. **Processor flags**: runs three arithmetic operations and records `ZF`, `CF`, `SF` and `OF`.
 4. **Bitwise operations**: applies `AND`, `OR`, `XOR` and `NOT` to 8-bit values.
 
-Breakpoints were placed on lines 57, 58, 60, 62, 64, 75, 81, 92, 108, 110, 117, 124, 131, 136, 141, 146 and 149. The debugger stops *before* the highlighted line, so each screenshot shows the effect of the previous instruction. The screenshots were taken before the comments were removed from the source, so the line numbers in them are different; the instructions are the same.
+Breakpoints were placed on lines 57, 58, 60, 62, 64, 75, 81, 92, 108, 110, 117, 124, 131, 136, 141, 146 and 149. The debugger stops *before* the highlighted line, so each screenshot shows the effect of the previous instruction.
 
 ## B. Register Organization
 
